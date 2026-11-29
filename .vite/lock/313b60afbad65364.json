@@ -1,0 +1,14 @@
+{
+  "command": "dev",
+  "root": "/home/ak/projects/MedEase-AI",
+  "configFile": null,
+  "mode": "development",
+  "pid": 8085,
+  "startTime": "linux:1795972880:96018",
+  "urls": {
+    "local": [
+      "http://localhost:5173/"
+    ],
+    "network": []
+  }
+}
