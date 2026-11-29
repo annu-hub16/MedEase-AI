@@ -252,3 +252,111 @@ The backend validates the Supabase certificate chain and hostname. Do not set `r
 
 If the password contains reserved URL characters, encode it before placing it in `DATABASE_URL`. For example, `#` becomes `%23`, `@` becomes `%40`, and `/` becomes `%2F`.
 
+
+## Gemini document analysis (new)
+
+This feature sends a document that the authenticated user has already uploaded to the Gemini API and extracts **draft** reminders and simple tasks. The Gemini API key stays on the backend. The analyzer uses the Gemini Files API for the PDF/image, requests structured JSON, and deletes its temporary Gemini-side file after the analysis request.
+
+### Configure Gemini
+
+1. Create a Gemini API key in Google AI Studio.
+2. Add these settings to the backend `.env` (never put the key in the Vite `.env`):
+
+   ```env
+   GEMINI_API_KEY=your_key_here
+   GEMINI_MODEL=gemini-3.8-flash
+   GEMINI_ANALYSIS_LIMIT_PER_HOUR=10
+   ```
+
+3. Use Node.js 22 or newer, then install the added SDK dependency:
+
+   ```bash
+   npm install
+   ```
+
+4. In Supabase SQL Editor, run `sql/migrations/001_document_ai_tasks.sql` once. This adds optional source fields to `public.reminders` and creates `public.tasks`.
+5. Restart the backend.
+
+### API flow
+
+All routes below require the existing authenticated session cookie.
+
+- `POST /api/documents/:id/analyze` — checks that the document belongs to the signed-in user, sends its stored PDF/JPG/PNG to Gemini, and returns structured draft suggestions. It does **not** write anything to the database.
+- `POST /api/documents/:id/accept-suggestions` — saves only the suggestions the user reviewed and submitted. The operation is transactional.
+- `GET /api/tasks` — list the signed-in user's tasks.
+- `POST /api/tasks` — create a task.
+- `PATCH /api/tasks/:id` — update a task.
+- `DELETE /api/tasks/:id` — delete a task.
+
+Example analyze request:
+
+```bash
+curl -X POST http://localhost:5000/api/documents/DOCUMENT_UUID/analyze \
+  -H 'Content-Type: application/json' \
+  -b cookies.txt
+```
+
+The response has this general shape:
+
+```json
+{
+  "document": { "id": "...", "name": "discharge-summary.pdf" },
+  "requiresConfirmation": true,
+  "suggestions": {
+    "summary": "...",
+    "reminders": [
+      {
+        "name": "Take the medicine named in the document",
+        "time": "08:00",
+        "scheduleText": "once daily after breakfast",
+        "evidence": "...",
+        "confidence": "high"
+      }
+    ],
+    "tasks": [
+      {
+        "title": "Attend the stated follow-up",
+        "description": "...",
+        "dueDate": "2026-12-05",
+        "dueTime": null,
+        "evidence": "...",
+        "confidence": "high"
+      }
+    ],
+    "model": "gemini-3.8-flash"
+  }
+}
+```
+
+The sample values are illustrative only. Gemini may return empty arrays if the document does not contain explicit actions. `time`, `dueDate`, and `dueTime` are `null` when the document does not state them. The reminders table requires a `reminder_time`, so the user must choose a time before accepting a reminder with `time: null`. The database's simple reminder schema does not model recurrence; the extracted `scheduleText` is saved as descriptive context, not as an automatically scheduled recurrence.
+
+Example accept request (send the reviewed/edited selection, not the raw unreviewed model output):
+
+```json
+{
+  "reminders": [
+    {
+      "name": "Take the medicine named in the document",
+      "time": "08:00",
+      "scheduleText": "once daily after breakfast",
+      "evidence": "..."
+    }
+  ],
+  "tasks": [
+    {
+      "title": "Attend the stated follow-up",
+      "description": "...",
+      "dueDate": "2026-12-05",
+      "dueTime": null,
+      "evidence": "..."
+    }
+  ]
+}
+```
+
+### Important medical-data and AI limitations
+
+- Gemini output is an extraction aid, not medical advice. It can misunderstand handwriting, tables, dates, or clinical language. The user must verify every item against the original document and confirm it before saving. Do not use these drafts as a prescribing or dosing system.
+- The free Gemini API tier may use submitted content to improve Google products. Google's pricing/data-use documentation states that paid-tier prompts and responses are not used to improve products, while free-tier content may be. Do not send real patient-identifiable or sensitive medical records through the free tier. Review Google's current Gemini API terms, data processing terms, retention, and applicable local privacy requirements before using real patient data.
+- The backend deletes its temporary Gemini File API upload after analysis, but the original document remains in your own private upload storage until the user deletes it. Failed remote deletion is logged for server-side follow-up.
+- Keep `GEMINI_API_KEY` only in the backend `.env`; never expose it to Vite or commit it to Git.

@@ -37,3 +37,19 @@ export function toDocument(row) {
     uploadedAt: row.created_at,
   };
 }
+
+export function toTask(row) {
+  return {
+    id: row.id,
+    title: row.title,
+    description: row.description || "",
+    dueDate: row.due_date ? String(row.due_date).slice(0, 10) : null,
+    dueTime: row.due_time ? String(row.due_time).slice(0, 5) : null,
+    done: row.done,
+    completedAt: row.completed_at,
+    sourceExcerpt: row.source_excerpt || "",
+    sourceDocumentId: row.source_document_id || null,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+  };
+}

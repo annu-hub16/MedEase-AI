@@ -914,3 +914,153 @@
     width: 100%;
   }
 }
+/* BACKEND-POWERED DASHBOARD STATES AND DOCUMENT ACTIONS */
+.document-actions {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex: 0 0 auto;
+}
+
+.icon-action {
+  width: 32px;
+  height: 32px;
+  display: inline-grid;
+  place-items: center;
+  border: 1px solid #e3ebf6;
+  border-radius: 8px;
+  background: #fff;
+  color: #52749b;
+  cursor: pointer;
+  flex: 0 0 auto;
+}
+
+.icon-action:hover {
+  color: #397fe5;
+  background: #f1f6ff;
+  border-color: #c9dcf7;
+}
+
+.icon-action.danger:hover {
+  color: #c44d4d;
+  background: #fff5f5;
+  border-color: #f0cccc;
+}
+
+.dashboard-message {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  margin-bottom: 18px;
+  border: 1px solid;
+  border-radius: 9px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.dashboard-message.error {
+  color: #984747;
+  background: #fff5f5;
+  border-color: #f0d0d0;
+}
+
+.dashboard-message.success {
+  color: #287650;
+  background: #f0fbf5;
+  border-color: #d1eedf;
+}
+
+.dashboard-message button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3px;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.dashboard-loading {
+  min-height: 260px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: #7187a2;
+  font-size: 13px;
+}
+
+.spin-icon {
+  color: #4389eb;
+  animation: dashboard-spin 1s linear infinite;
+}
+
+@keyframes dashboard-spin {
+  to { transform: rotate(360deg); }
+}
+
+.dashboard-retry-row {
+  display: flex;
+  justify-content: flex-end;
+  margin: -8px 0 16px;
+}
+
+.dashboard-retry-row .text-button {
+  font-size: 12px;
+}
+
+.compact-empty {
+  padding: 24px 8px;
+}
+
+.compact-empty button {
+  background: #eaf2ff;
+  color: #397fe5;
+  border: 0;
+  padding: 8px 12px;
+  border-radius: 7px;
+  font-size: 11px;
+  cursor: pointer;
+}
+
+.topbar-user > div:last-child {
+  max-width: 190px;
+}
+
+.topbar-user span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 190px;
+}
+
+.sidebar-logout {
+  cursor: pointer;
+  width: 100%;
+}
+
+@media (max-width: 700px) {
+  .document-row {
+    gap: 8px;
+  }
+
+  .document-actions {
+    gap: 3px;
+  }
+
+  .icon-action {
+    width: 29px;
+    height: 29px;
+  }
+
+  .large-reminder-row {
+    flex-wrap: wrap;
+  }
+
+  .large-reminder-row .reminder-details {
+    min-width: 110px;
+  }
+}

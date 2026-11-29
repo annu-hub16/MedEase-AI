@@ -15,6 +15,8 @@ import dashboardRoutes from "./src/routes/dashboard.js";
 import reminderRoutes from "./src/routes/reminders.js";
 import documentRoutes from "./src/routes/documents.js";
 import preferenceRoutes from "./src/routes/preferences.js";
+import documentAnalysisRoutes from "./src/routes/documentAnalysis.js";
+import taskRoutes from "./src/routes/tasks.js";
 
 const app = express();
 const PORT = Number.parseInt(process.env.PORT || "5000", 10);
@@ -89,7 +91,9 @@ app.use("/api/auth", authLimiter, authRoutes);
 app.use("/api", requireAuth);
 app.use("/api/dashboard", dashboardRoutes);
 app.use("/api/reminders", reminderRoutes);
+app.use("/api/documents", documentAnalysisRoutes);
 app.use("/api/documents", documentRoutes);
+app.use("/api/tasks", taskRoutes);
 app.use("/api/preferences", preferenceRoutes);
 
 app.use("/api", (_req, res) => {

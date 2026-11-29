@@ -593,3 +593,73 @@ a {
     padding: 35px 7%;
   }
 }
+/* AUTH ENTRY POINTS, MOBILE NAVIGATION AND APP STATUS */
+.nav-actions button {
+  font-family: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.login-link {
+  border: 0;
+  background: transparent;
+  padding: 8px 0;
+}
+
+.nav-button,
+.primary-button {
+  border: 0;
+  font-family: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.mobile-menu {
+  cursor: pointer;
+}
+
+.mobile-nav-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  padding: 18px 6%;
+  background: #fff;
+  border-bottom: 1px solid #edf1f7;
+}
+
+.mobile-nav-panel a,
+.mobile-nav-panel button {
+  border: 0;
+  background: transparent;
+  color: #52627b;
+  text-align: left;
+  font: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.mobile-nav-panel button:last-child {
+  color: #397fe5;
+  font-weight: 700;
+}
+
+.api-status-banner {
+  padding: 11px 7%;
+  color: #8c4b15;
+  background: #fff5e9;
+  border-bottom: 1px solid #f5dfc5;
+  font-size: 12px;
+}
+
+.app-loading-screen {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 13px;
+  color: #397fe5;
+  background: #f7faff;
+  font-size: 13px;
+  font-weight: 600;
+}
